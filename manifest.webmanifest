@@ -1,0 +1,26 @@
+{
+  "name": "현장 치수 카메라",
+  "short_name": "치수카메라",
+  "description": "현장 사진에 기준선과 치수선을 올리고 신뢰도를 색상으로 확인하는 도구",
+  "start_url": "./prototype.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#0f766e",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

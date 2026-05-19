@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Interior Dimension Prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #647080;
+      --line: #d8dee6;
+      --paper: #f6f7f9;
+      --panel: #ffffff;
+      --accent: #0f766e;
+      --accent-strong: #0b5c56;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --measure: #2563eb;
+      --reference: #16a34a;
+      --low: #ea580c;
+      --very-low: #dc2626;
+      --shadow: 0 16px 40px rgba(23, 32, 42, .12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 0 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: #aeb8c5;
+      background: #fbfcfd;
+    }
+
+    .btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      border-color: var(--accent-strong);
+      background: var(--accent-strong);
+    }
+
+    .btn.danger {
+      color: var(--danger);
+    }
+
+    .shell {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+    }
+
+    .workspace {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      background: #e9edf2;
+    }
+
+    .modebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 56px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(118px, 1fr));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f9fafb;
+    }
+
+    .segmented button {
+      height: 36px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 0 10px;
+    }
+
+    .segmented button:last-child {
+      border-right: 0;
+    }
+
+    .segmented button.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .status {
+      min-width: 160px;
+      max-width: 46vw;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .canvas-wrap {
+      min-height: 0;
+      padding: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage {
+      width: min(100%, 1120px);
+      height: 100%;
+      min-height: 360px;
+      border: 1px solid #c9d1dc;
+      background: #fdfdfd;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .bottombar {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .key {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 3px;
+      border-radius: 10px;
+      background: var(--reference);
+    }
+
+    .swatch.measure {
+      background: var(--measure);
+    }
+
+    .swatch.low {
+      background: var(--low);
+    }
+
+    .swatch.very-low {
+      background: var(--very-low);
+    }
+
+    .side {
+      min-height: 0;
+      overflow: auto;
+      border-left: 1px solid var(--line);
+      background: var(--panel);
+      padding: 16px;
+    }
+
+    .section {
+      padding: 0 0 18px;
+      margin: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: 8px;
+    }
+
+    input,
+    select {
+      min-width: 0;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 10px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid rgba(15, 118, 110, .16);
+      border-color: var(--accent);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfcfd;
+      min-width: 0;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .score {
+      display: grid;
+      gap: 8px;
+    }
+
+    .score-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .score-head strong {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .score-head span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .bar {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e8edf3;
+    }
+
+    .bar i {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width .2s ease;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .analysis-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fbfcfd;
+      min-width: 0;
+    }
+
+    .analysis-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .analysis-item strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .risk-list {
+      display: grid;
+      gap: 6px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .risk-list li {
+      position: relative;
+      padding-left: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .risk-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .55em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .risk-list li.warn::before {
+      background: var(--warn);
+    }
+
+    .risk-list li.danger::before {
+      background: var(--danger);
+    }
+
+    .measurements {
+      display: grid;
+      gap: 8px;
+    }
+
+    .measurement {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #ffffff;
+      display: grid;
+      gap: 4px;
+    }
+
+    .measurement strong {
+      font-size: 14px;
+    }
+
+    .measurement span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .confidence {
+      font-size: 12px;
+      color: var(--accent-strong);
+    }
+
+    .confidence.low {
+      color: var(--warn);
+    }
+
+    .confidence.very-low {
+      color: var(--danger);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(520px, 62vh) auto;
+      }
+
+      .side {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .status {
+        max-width: 100%;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        height: auto;
+        min-height: 62px;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px;
+      }
+
+      .top-actions,
+      .modebar,
+      .bottombar {
+        width: 100%;
+      }
+
+      .modebar,
+      .bottombar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .segmented {
+        width: 100%;
+      }
+
+      .top-actions .btn {
+        flex: 1 1 auto;
+      }
+
+      .canvas-wrap {
+        padding: 10px;
+      }
+
+      .stage {
+        min-height: 410px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>현장 치수 카메라</h1>
+        <p>촬영 사진 / 기존 이미지 치수 표기 프로토타입</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn primary" id="importButton" type="button">사진 불러오기</button>
+        <button class="btn" id="sampleButton" type="button">샘플 열기</button>
+        <button class="btn" id="exportButton" type="button">PNG 저장</button>
+        <input class="hidden" id="fileInput" type="file" accept="image/*">
+      </div>
+    </header>
+
+    <div class="shell">
+      <section class="workspace">
+        <div class="modebar">
+          <div class="segmented" aria-label="mode">
+            <button class="active" id="referenceMode" type="button">기준선</button>
+            <button id="measureMode" type="button">치수선</button>
+          </div>
+          <div class="status" id="statusText">사진을 불러오거나 샘플을 열어주세요.</div>
+        </div>
+
+        <div class="canvas-wrap">
+          <div class="stage" id="stage">
+            <canvas id="canvas"></canvas>
+            <div class="empty" id="emptyState">
+              <div>
+                <strong>이미지 대기 중</strong>
+                <span>현장 사진을 불러오면 바로 치수선을 올릴 수 있습니다.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottombar">
+          <div class="legend">
+            <span class="key"><i class="swatch"></i>기준선</span>
+            <span class="key"><i class="swatch measure"></i>치수선</span>
+            <span class="key"><i class="swatch low"></i>낮음</span>
+            <span class="key"><i class="swatch very-low"></i>완전낮음</span>
+          </div>
+          <div id="imageInfo">이미지 없음</div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="section">
+          <h2>이미지 분석</h2>
+          <div class="score">
+            <div class="score-head">
+              <span>사진 기반 신뢰도</span>
+              <strong id="overallConfidence">-</strong>
+            </div>
+            <div class="bar"><i id="overallConfidenceBar"></i></div>
+          </div>
+          <div class="analysis-grid">
+            <div class="analysis-item">
+              <span>선명도</span>
+              <strong id="sharpnessValue">-</strong>
+            </div>
+            <div class="analysis-item">
+              <span>대비</span>
+              <strong id="contrastValue">-</strong>
+            </div>
+            <div class="analysis-item">
+              <span>밝기</span>
+              <strong id="brightnessValue">-</strong>
+            </div>
+            <div class="analysis-item">
+              <span>경계선</span>
+              <strong id="edgeValue">-</strong>
+            </div>
+          </div>
+          <ul class="risk-list" id="riskList">
+            <li>사진을 불러오면 분석 결과가 표시됩니다.</li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h2>기준 치수</h2>
+          <div class="field">
+            <label for="referenceLength">실제 길이</label>
+            <div class="row">
+              <input id="referenceLength" type="number" min="0" step="0.1" value="2400">
+              <select id="referenceUnit">
+                <option value="mm">mm</option>
+                <option value="cm">cm</option>
+                <option value="m">m</option>
+              </select>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span>기준선</span>
+              <strong id="referencePixel">-</strong>
+            </div>
+            <div class="metric">
+              <span>스케일</span>
+              <strong id="scaleValue">-</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>측정 설정</h2>
+          <div class="field">
+            <label for="planeType">측정 면</label>
+            <select id="planeType">
+              <option value="same">동일 벽면</option>
+              <option value="floor">바닥면</option>
+              <option value="other">다른 깊이</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="displayUnit">표기 단위</label>
+            <select id="displayUnit">
+              <option value="mm">mm</option>
+              <option value="cm">cm</option>
+              <option value="m">m</option>
+            </select>
+          </div>
+          <div class="top-actions">
+            <button class="btn" id="undoButton" type="button">되돌리기</button>
+            <button class="btn danger" id="clearButton" type="button">초기화</button>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>치수 목록</h2>
+          <div class="measurements" id="measurementList">
+            <div class="measurement">
+              <span>아직 추가된 치수선이 없습니다.</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const stage = document.getElementById("stage");
+    const fileInput = document.getElementById("fileInput");
+    const importButton = document.getElementById("importButton");
+    const sampleButton = document.getElementById("sampleButton");
+    const exportButton = document.getElementById("exportButton");
+    const referenceMode = document.getElementById("referenceMode");
+    const measureMode = document.getElementById("measureMode");
+    const statusText = document.getElementById("statusText");
+    const imageInfo = document.getElementById("imageInfo");
+    const emptyState = document.getElementById("emptyState");
+    const referenceLength = document.getElementById("referenceLength");
+    const referenceUnit = document.getElementById("referenceUnit");
+    const displayUnit = document.getElementById("displayUnit");
+    const planeType = document.getElementById("planeType");
+    const referencePixel = document.getElementById("referencePixel");
+    const scaleValue = document.getElementById("scaleValue");
+    const undoButton = document.getElementById("undoButton");
+    const clearButton = document.getElementById("clearButton");
+    const measurementList = document.getElementById("measurementList");
+    const overallConfidence = document.getElementById("overallConfidence");
+    const overallConfidenceBar = document.getElementById("overallConfidenceBar");
+    const sharpnessValue = document.getElementById("sharpnessValue");
+    const contrastValue = document.getElementById("contrastValue");
+    const brightnessValue = document.getElementById("brightnessValue");
+    const edgeValue = document.getElementById("edgeValue");
+    const riskList = document.getElementById("riskList");
+
+    const state = {
+      mode: "reference",
+      image: null,
+      imageName: "",
+      imageWidth: 0,
+      imageHeight: 0,
+      imageRect: { x: 0, y: 0, width: 0, height: 0, scale: 1 },
+      analysis: null,
+      reference: [],
+      draft: [],
+      measurements: []
+    };
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function scoreLabel(score) {
+      if (score >= 78) return "높음";
+      if (score >= 55) return "중간";
+      if (score >= 40) return "낮음";
+      return "완전낮음";
+    }
+
+    function confidenceColor(score) {
+      if (score >= 55) return getComputedStyle(document.documentElement).getPropertyValue("--measure").trim();
+      if (score >= 40) return getComputedStyle(document.documentElement).getPropertyValue("--low").trim();
+      return getComputedStyle(document.documentElement).getPropertyValue("--very-low").trim();
+    }
+
+    function confidenceClass(label) {
+      if (label === "완전낮음") return " very-low";
+      if (label === "낮음") return " low";
+      return "";
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.draft = [];
+      referenceMode.classList.toggle("active", mode === "reference");
+      measureMode.classList.toggle("active", mode === "measure");
+      updateStatus();
+      draw();
+    }
+
+    function toMillimeters(value, unit) {
+      const numeric = Number(value);
+      if (!Number.isFinite(numeric) || numeric <= 0) return 0;
+      if (unit === "m") return numeric * 1000;
+      if (unit === "cm") return numeric * 10;
+      return numeric;
+    }
+
+    function fromMillimeters(value, unit) {
+      if (unit === "m") return value / 1000;
+      if (unit === "cm") return value / 10;
+      return value;
+    }
+
+    function formatLength(mm) {
+      const unit = displayUnit.value;
+      const value = fromMillimeters(mm, unit);
+      const digits = unit === "mm" ? 0 : 1;
+      return `${value.toFixed(digits)} ${unit}`;
+    }
+
+    function distance(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function referenceScale() {
+      if (state.reference.length !== 2) return 0;
+      const px = distance(state.reference[0], state.reference[1]);
+      const real = toMillimeters(referenceLength.value, referenceUnit.value);
+      if (px <= 0 || real <= 0) return 0;
+      return real / px;
+    }
+
+    function midpoint(a, b) {
+      return {
+        x: (a.x + b.x) / 2,
+        y: (a.y + b.y) / 2
+      };
+    }
+
+    function lineAngle(a, b) {
+      return Math.atan2(b.y - a.y, b.x - a.x);
+    }
+
+    function angleDifference(a, b) {
+      let diff = Math.abs(a - b) % Math.PI;
+      if (diff > Math.PI / 2) diff = Math.PI - diff;
+      return diff;
+    }
+
+    function analyzeImage(img) {
+      const sampleWidth = 360;
+      const sampleHeight = Math.max(1, Math.round(sampleWidth * img.naturalHeight / img.naturalWidth));
+      const sample = document.createElement("canvas");
+      sample.width = sampleWidth;
+      sample.height = sampleHeight;
+      const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
+      sampleCtx.drawImage(img, 0, 0, sampleWidth, sampleHeight);
+      const imageData = sampleCtx.getImageData(0, 0, sampleWidth, sampleHeight);
+      const data = imageData.data;
+      const gray = new Float32Array(sampleWidth * sampleHeight);
+      let sum = 0;
+      let min = 255;
+      let max = 0;
+
+      for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+        const value = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+        gray[p] = value;
+        sum += value;
+        min = Math.min(min, value);
+        max = Math.max(max, value);
+      }
+
+      const count = gray.length;
+      const average = sum / count;
+      let variance = 0;
+      let laplacian = 0;
+      let edgeCount = 0;
+
+      for (let y = 1; y < sampleHeight - 1; y += 1) {
+        for (let x = 1; x < sampleWidth - 1; x += 1) {
+          const index = y * sampleWidth + x;
+          const value = gray[index];
+          variance += (value - average) ** 2;
+          const gx = gray[index + 1] - gray[index - 1];
+          const gy = gray[index + sampleWidth] - gray[index - sampleWidth];
+          const gradient = Math.hypot(gx, gy);
+          const lap = Math.abs(value * 4 - gray[index - 1] - gray[index + 1] - gray[index - sampleWidth] - gray[index + sampleWidth]);
+          laplacian += lap;
+          if (gradient > 28) edgeCount += 1;
+        }
+      }
+
+      const innerCount = Math.max(1, (sampleWidth - 2) * (sampleHeight - 2));
+      const contrast = Math.sqrt(variance / innerCount);
+      const sharpness = laplacian / innerCount;
+      const edgeDensity = edgeCount / innerCount;
+      const exposureScore = clamp(100 - Math.abs(average - 128) / 128 * 120, 0, 100);
+      const contrastScore = clamp((contrast - 18) / 48 * 100, 0, 100);
+      const sharpnessScore = clamp((sharpness - 4) / 22 * 100, 0, 100);
+      const edgeScore = clamp(edgeDensity / 0.12 * 100, 0, 100);
+      const resolutionScore = clamp(Math.min(img.naturalWidth, img.naturalHeight) / 1400 * 100, 35, 100);
+      const score = Math.round(
+        exposureScore * 0.18 +
+        contrastScore * 0.22 +
+        sharpnessScore * 0.28 +
+        edgeScore * 0.20 +
+        resolutionScore * 0.12
+      );
+      const warnings = [];
+
+      if (average < 60) warnings.push({ level: "warn", text: "사진이 어두워 모서리 선택 오차가 커질 수 있습니다." });
+      if (average > 210) warnings.push({ level: "warn", text: "밝은 영역이 많아 경계가 흐려질 수 있습니다." });
+      if (contrastScore < 45) warnings.push({ level: "warn", text: "대비가 낮아 벽선과 집기 경계 판별이 약합니다." });
+      if (sharpnessScore < 45) warnings.push({ level: "danger", text: "선명도가 낮아 기준점 위치 오차가 커질 수 있습니다." });
+      if (edgeScore < 35) warnings.push({ level: "warn", text: "검출 가능한 직선 경계가 적습니다." });
+      if (resolutionScore < 65) warnings.push({ level: "warn", text: "이미지 해상도가 낮아 짧은 치수선은 피하는 편이 좋습니다." });
+      if (!warnings.length) warnings.push({ level: "ok", text: "사진 품질은 치수 표기에 사용할 수 있는 수준입니다." });
+
+      return {
+        average,
+        contrast,
+        sharpness,
+        edgeDensity,
+        score,
+        label: scoreLabel(score),
+        warnings,
+        gray,
+        sampleWidth,
+        sampleHeight
+      };
+    }
+
+    function referenceQualityScore() {
+      if (state.reference.length !== 2) return 0;
+      const px = distance(state.reference[0], state.reference[1]);
+      const diagonal = Math.hypot(state.imageWidth, state.imageHeight);
+      const lengthScore = clamp((px / diagonal - 0.045) / 0.16 * 100, 20, 100);
+      const mid = midpoint(state.reference[0], state.reference[1]);
+      const edgeMargin = Math.min(mid.x, mid.y, state.imageWidth - mid.x, state.imageHeight - mid.y);
+      const edgeScore = clamp(edgeMargin / Math.min(state.imageWidth, state.imageHeight) * 450, 35, 100);
+      return Math.round(lengthScore * 0.72 + edgeScore * 0.28);
+    }
+
+    function evaluateMeasurement(a, b, planeValue) {
+      const imageScore = state.analysis ? state.analysis.score : 55;
+      const refScore = referenceQualityScore() || 45;
+      const linePx = distance(a, b);
+      const diagonal = Math.hypot(state.imageWidth, state.imageHeight);
+      const lengthScore = clamp((linePx / diagonal - 0.035) / 0.18 * 100, 20, 100);
+      const refMid = midpoint(state.reference[0], state.reference[1]);
+      const lineMid = midpoint(a, b);
+      const proximityScore = clamp(100 - distance(refMid, lineMid) / diagonal * 165, 25, 100);
+      const planeScore = planeValue === "same" ? 100 : planeValue === "floor" ? 76 : 38;
+      const diff = angleDifference(lineAngle(state.reference[0], state.reference[1]), lineAngle(a, b));
+      const angleScore = Math.min(diff, Math.abs(Math.PI / 2 - diff)) < 0.18 ? 100 : 78;
+      const score = Math.round(
+        imageScore * 0.30 +
+        refScore * 0.23 +
+        planeScore * 0.22 +
+        proximityScore * 0.12 +
+        lengthScore * 0.08 +
+        angleScore * 0.05
+      );
+      const reasons = [];
+
+      if (imageScore < 55) reasons.push("사진 품질 영향");
+      if (refScore < 55) reasons.push("기준선이 짧거나 가장자리에 가까움");
+      if (planeValue === "other") reasons.push("기준선과 다른 깊이");
+      if (proximityScore < 55) reasons.push("기준선과 거리가 멂");
+      if (lengthScore < 45) reasons.push("치수선이 짧음");
+      if (!reasons.length) reasons.push("기준선과 같은 면으로 보기 좋음");
+
+      return {
+        score,
+        label: scoreLabel(score),
+        reasons
+      };
+    }
+
+    function findEdgeSnap(point) {
+      if (!state.analysis || !state.analysis.gray) return point;
+      const { gray, sampleWidth, sampleHeight } = state.analysis;
+      const sx = sampleWidth / state.imageWidth;
+      const sy = sampleHeight / state.imageHeight;
+      const centerX = Math.round(point.x * sx);
+      const centerY = Math.round(point.y * sy);
+      const radius = 5;
+      let best = null;
+
+      for (let y = Math.max(1, centerY - radius); y < Math.min(sampleHeight - 1, centerY + radius); y += 1) {
+        for (let x = Math.max(1, centerX - radius); x < Math.min(sampleWidth - 1, centerX + radius); x += 1) {
+          const index = y * sampleWidth + x;
+          const gx = gray[index + 1] - gray[index - 1];
+          const gy = gray[index + sampleWidth] - gray[index - sampleWidth];
+          const gradient = Math.hypot(gx, gy);
+          const centerDistance = Math.hypot(x - centerX, y - centerY);
+          const score = gradient - centerDistance * 4;
+          if (!best || score > best.score) best = { x, y, gradient, score };
+        }
+      }
+
+      if (!best || best.gradient < 34) return point;
+      return {
+        x: clamp(best.x / sx, 0, state.imageWidth),
+        y: clamp(best.y / sy, 0, state.imageHeight),
+        snapped: true
+      };
+    }
+
+    function updateMetrics() {
+      if (state.reference.length === 2) {
+        const px = distance(state.reference[0], state.reference[1]);
+        const scale = referenceScale();
+        referencePixel.textContent = `${px.toFixed(1)} px`;
+        scaleValue.textContent = scale ? `${scale.toFixed(3)} mm/px` : "-";
+      } else {
+        referencePixel.textContent = "-";
+        scaleValue.textContent = "-";
+      }
+    }
+
+    function renderAnalysis() {
+      if (!state.image || !state.analysis) {
+        overallConfidence.textContent = "-";
+        overallConfidenceBar.style.width = "0";
+        sharpnessValue.textContent = "-";
+        contrastValue.textContent = "-";
+        brightnessValue.textContent = "-";
+        edgeValue.textContent = "-";
+        riskList.innerHTML = "<li>사진을 불러오면 분석 결과가 표시됩니다.</li>";
+        return;
+      }
+
+      const analysis = state.analysis;
+      overallConfidence.textContent = `${analysis.score} · ${analysis.label}`;
+      overallConfidenceBar.style.width = `${analysis.score}%`;
+      sharpnessValue.textContent = `${Math.round(analysis.sharpness)} / 26`;
+      contrastValue.textContent = `${Math.round(analysis.contrast)} / 66`;
+      brightnessValue.textContent = `${Math.round(analysis.average)} / 255`;
+      edgeValue.textContent = `${Math.round(analysis.edgeDensity * 100)}%`;
+      riskList.innerHTML = analysis.warnings.map(item => {
+        const className = item.level === "ok" ? "" : ` class="${item.level}"`;
+        return `<li${className}>${item.text}</li>`;
+      }).join("");
+    }
+
+    function refreshMeasurements() {
+      const scale = referenceScale();
+      if (!scale || state.reference.length !== 2) return;
+      state.measurements.forEach(item => {
+        item.lengthMm = distance(item.a, item.b) * scale;
+        item.analysis = evaluateMeasurement(item.a, item.b, item.planeValue);
+        item.confidence = item.analysis.label;
+        item.color = confidenceColor(item.analysis.score);
+      });
+    }
+
+    function updateStatus() {
+      if (!state.image) {
+        statusText.textContent = "사진을 불러오거나 샘플을 열어주세요.";
+        return;
+      }
+      if (state.mode === "reference") {
+        const count = state.reference.length;
+        statusText.textContent = count < 2 ? `기준선 점 ${count + 1} 선택` : "기준선 설정됨";
+        return;
+      }
+      if (!referenceScale()) {
+        statusText.textContent = "기준선을 먼저 설정해주세요.";
+        return;
+      }
+      statusText.textContent = state.draft.length === 0 ? "치수선 시작점 선택" : "치수선 끝점 선택";
+    }
+
+    function resizeCanvas() {
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function fitImage() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!state.image || !width || !height) return;
+      const scale = Math.min(width / state.imageWidth, height / state.imageHeight);
+      const drawWidth = state.imageWidth * scale;
+      const drawHeight = state.imageHeight * scale;
+      state.imageRect = {
+        x: (width - drawWidth) / 2,
+        y: (height - drawHeight) / 2,
+        width: drawWidth,
+        height: drawHeight,
+        scale
+      };
+    }
+
+    function imageToCanvas(point) {
+      return {
+        x: state.imageRect.x + point.x * state.imageRect.scale,
+        y: state.imageRect.y + point.y * state.imageRect.scale
+      };
+    }
+
+    function canvasToImage(x, y) {
+      return {
+        x: (x - state.imageRect.x) / state.imageRect.scale,
+        y: (y - state.imageRect.y) / state.imageRect.scale
+      };
+    }
+
+    function insideImage(point) {
+      return point.x >= 0 &&
+        point.y >= 0 &&
+        point.x <= state.imageWidth &&
+        point.y <= state.imageHeight;
+    }
+
+    function drawPoint(point, color) {
+      const p = imageToCanvas(point);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+
+    function drawLine(a, b, color, label, confidence) {
+      const start = imageToCanvas(a);
+      const end = imageToCanvas(b);
+      ctx.save();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(start.x, start.y);
+      ctx.lineTo(end.x, end.y);
+      ctx.stroke();
+      drawPoint(a, color);
+      drawPoint(b, color);
+
+      if (label) {
+        const midX = (start.x + end.x) / 2;
+        const midY = (start.y + end.y) / 2;
+        ctx.font = "bold 14px Arial";
+        const text = confidence ? `${label} · ${confidence}` : label;
+        const width = ctx.measureText(text).width + 18;
+        ctx.fillStyle = "rgba(255, 255, 255, .94)";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        roundRect(midX - width / 2, midY - 30, width, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, midX, midY - 18);
+      }
+      ctx.restore();
+    }
+
+    function roundRect(x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + width, y, x + width, y + height, radius);
+      ctx.arcTo(x + width, y + height, x, y + height, radius);
+      ctx.arcTo(x, y + height, x, y, radius);
+      ctx.arcTo(x, y, x + width, y, radius);
+      ctx.closePath();
+    }
+
+    function drawPlaceholder() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#fdfdfd";
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = "#e4e9ef";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 32) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+    }
+
+    function draw() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      ctx.clearRect(0, 0, width, height);
+      if (!state.image) {
+        drawPlaceholder();
+        emptyState.classList.remove("hidden");
+        imageInfo.textContent = "이미지 없음";
+        updateMetrics();
+        renderAnalysis();
+        renderMeasurements();
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      fitImage();
+      ctx.fillStyle = "#dfe5ec";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(
+        state.image,
+        state.imageRect.x,
+        state.imageRect.y,
+        state.imageRect.width,
+        state.imageRect.height
+      );
+
+      if (state.reference.length === 1) {
+        drawPoint(state.reference[0], getComputedStyle(document.documentElement).getPropertyValue("--reference"));
+      }
+      if (state.reference.length === 2) {
+        const label = `${toMillimeters(referenceLength.value, referenceUnit.value).toFixed(0)} mm`;
+        drawLine(state.reference[0], state.reference[1], "#16a34a", label, "기준");
+      }
+      state.measurements.forEach(item => {
+        drawLine(item.a, item.b, item.color, formatLength(item.lengthMm), item.confidence);
+      });
+      if (state.draft.length === 1) {
+        drawPoint(state.draft[0], "#2563eb");
+      }
+
+      imageInfo.textContent = `${state.imageName} · ${state.imageWidth} x ${state.imageHeight}`;
+      updateMetrics();
+      renderAnalysis();
+      renderMeasurements();
+    }
+
+    function renderMeasurements() {
+      if (!state.measurements.length) {
+        measurementList.innerHTML = '<div class="measurement"><span>아직 추가된 치수선이 없습니다.</span></div>';
+        return;
+      }
+      measurementList.innerHTML = state.measurements.map((item, index) => {
+        const className = confidenceClass(item.confidence);
+        const reasons = item.analysis ? item.analysis.reasons.join(" · ") : "";
+        const score = item.analysis ? `${item.analysis.score}점` : "";
+        return `
+          <div class="measurement">
+            <strong>${index + 1}. ${formatLength(item.lengthMm)}</strong>
+            <span>${item.planeLabel}</span>
+            <span class="confidence${className}">신뢰도 ${item.confidence} ${score}</span>
+            <span>${reasons}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function loadImage(src, name) {
+      const img = new Image();
+      img.onload = () => {
+        state.image = img;
+        state.imageName = name;
+        state.imageWidth = img.naturalWidth;
+        state.imageHeight = img.naturalHeight;
+        state.analysis = analyzeImage(img);
+        state.reference = [];
+        state.draft = [];
+        state.measurements = [];
+        setMode("reference");
+        draw();
+      };
+      img.src = src;
+    }
+
+    function openSample() {
+      const offscreen = document.createElement("canvas");
+      offscreen.width = 1400;
+      offscreen.height = 920;
+      const c = offscreen.getContext("2d");
+      c.fillStyle = "#eef1f4";
+      c.fillRect(0, 0, offscreen.width, offscreen.height);
+      c.fillStyle = "#d8dde4";
+      c.fillRect(0, 580, 1400, 340);
+      c.fillStyle = "#f8fafc";
+      c.fillRect(190, 100, 990, 560);
+      c.strokeStyle = "#96a1af";
+      c.lineWidth = 8;
+      c.strokeRect(190, 100, 990, 560);
+      c.fillStyle = "#cbd5df";
+      c.fillRect(270, 210, 180, 360);
+      c.fillStyle = "#edf2f7";
+      c.fillRect(520, 210, 260, 220);
+      c.fillStyle = "#b8c1cc";
+      c.fillRect(910, 180, 120, 480);
+      c.fillStyle = "#7b8794";
+      c.fillRect(888, 160, 164, 24);
+      c.fillStyle = "#a0aab6";
+      c.fillRect(830, 650, 260, 46);
+      c.fillStyle = "#596579";
+      c.font = "bold 34px Arial";
+      c.fillText("Sample Interior Photo", 70, 70);
+      c.font = "24px Arial";
+      c.fillText("Use the pillar width as a known reference.", 70, 108);
+      loadImage(offscreen.toDataURL("image/png"), "sample-interior.png");
+    }
+
+    function addPoint(point) {
+      point = findEdgeSnap(point);
+      if (state.mode === "reference") {
+        if (state.reference.length >= 2) {
+          state.reference = [];
+          state.measurements = [];
+        }
+        state.reference.push(point);
+        state.draft = [];
+      } else {
+        const scale = referenceScale();
+        if (!scale) {
+          setMode("reference");
+          return;
+        }
+        state.draft.push(point);
+        if (state.draft.length === 2) {
+          const px = distance(state.draft[0], state.draft[1]);
+          const analysis = evaluateMeasurement(state.draft[0], state.draft[1], planeType.value);
+          const planeLabel = planeType.options[planeType.selectedIndex].textContent;
+          state.measurements.push({
+            a: state.draft[0],
+            b: state.draft[1],
+            lengthMm: px * scale,
+            confidence: analysis.label,
+            color: confidenceColor(analysis.score),
+            planeLabel,
+            planeValue: planeType.value,
+            analysis
+          });
+          state.draft = [];
+        }
+      }
+      updateStatus();
+      draw();
+    }
+
+    importButton.addEventListener("click", () => fileInput.click());
+    sampleButton.addEventListener("click", openSample);
+    referenceMode.addEventListener("click", () => setMode("reference"));
+    measureMode.addEventListener("click", () => setMode("measure"));
+    referenceLength.addEventListener("input", () => {
+      refreshMeasurements();
+      draw();
+    });
+    referenceUnit.addEventListener("change", () => {
+      refreshMeasurements();
+      draw();
+    });
+    displayUnit.addEventListener("change", draw);
+    planeType.addEventListener("change", updateStatus);
+
+    fileInput.addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadImage(reader.result, file.name);
+      reader.readAsDataURL(file);
+      fileInput.value = "";
+    });
+
+    canvas.addEventListener("click", event => {
+      if (!state.image) return;
+      const rect = canvas.getBoundingClientRect();
+      const point = canvasToImage(event.clientX - rect.left, event.clientY - rect.top);
+      if (!insideImage(point)) return;
+      addPoint(point);
+    });
+
+    undoButton.addEventListener("click", () => {
+      if (state.draft.length) {
+        state.draft = [];
+      } else if (state.mode === "reference" && state.reference.length) {
+        state.reference.pop();
+      } else {
+        state.measurements.pop();
+      }
+      updateStatus();
+      draw();
+    });
+
+    clearButton.addEventListener("click", () => {
+      state.reference = [];
+      state.draft = [];
+      state.measurements = [];
+      setMode("reference");
+      draw();
+    });
+
+    exportButton.addEventListener("click", () => {
+      if (!state.image) return;
+      const data = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = data;
+      link.download = "dimension-overlay.png";
+      link.click();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+  </script>
+</body>
+</html>
